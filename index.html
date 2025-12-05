@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remedial PKK (Produk Kreatif Kewirausahaan) - Batas Kesalahan 5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles untuk animasi feedback */
+        .answer-feedback {
+            transition: background-color 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-violet-100 to-emerald-100">
+
+    <div id="game-container" class="bg-white shadow-2xl rounded-xl w-full max-w-4xl p-6 md:p-10 border-t-8 border-violet-600">
+        
+        <h1 class="text-3xl md:text-4xl font-extrabold text-violet-700 text-center mb-6">
+            Remedial PKK (Produk Kreatif Kewirausahaan)
+        </h1>
+
+        <div id="status-area" class="grid grid-cols-3 gap-4 text-center mb-8 font-medium text-lg">
+            <div class="bg-violet-100 p-3 rounded-lg shadow-md border border-violet-300">
+                Soal: <span id="question-number" class="font-bold text-violet-700">1/40</span>
+            </div>
+            <div class="bg-emerald-100 p-3 rounded-lg shadow-md border border-emerald-300">
+                Skor Benar: <span id="score" class="font-bold text-emerald-700">0</span>
+            </div>
+            <div class="bg-red-100 p-3 rounded-lg shadow-md border border-red-300">
+                Kesalahan: <span id="mistakes" class="font-bold text-red-700">0/5</span>
+            </div>
+        </div>
+
+        <div id="quiz-area">
+            <div class="mb-8 p-4 bg-violet-50 rounded-lg border-l-4 border-violet-600">
+                <p id="question-text" class="text-xl md:text-2xl font-semibold text-gray-800"></p>
+            </div>
+
+            <div id="options-container" class="space-y-4">
+                </div>
+        </div>
+
+        <div id="result-area" class="text-center p-10 hidden">
+            <h2 id="result-message" class="text-4xl font-extrabold mb-4"></h2>
+            <p id="final-score" class="text-2xl mb-6"></p>
+            <button id="restart-button" class="px-8 py-3 bg-emerald-600 text-white font-bold rounded-lg shadow-lg hover:bg-emerald-700 transition duration-300">
+                <span class="mr-2">🔄</span>Mulai Ulang
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Data Kuis 40 Soal PKK (Diambil dari daftar soal terbaru Anda)
+        const quizData = [
+            {
+                q: "Undang-undang NO. 30 tahun 2000 membahas tentang …",
+                options: ["Rahasia dagang", "Merek", "Hak Paten", "Paten", "Kepabean"],
+                a: "Rahasia dagang"
+            },
+            {
+                q: "Strategi pemasaran adalah rencana menyeluruh, terpadu, dan menyatu dibidang pemasaran yang memberikan pedoman tentang kegiatan yang akan dilakukan dalam mencapai tujuan perusahaan melalui periklanan, program promosi, penjualan, program produk, dan pendistribusian. Inti dari strategi pemasaran yang dilakukan oleh perusahaan adalah …",
+                options: ["Bauran produksi", "Marketing mix", "Segementting", "Targeting", "Positioning"],
+                a: "Marketing mix"
+            },
+            {
+                q: "Langkah-langkah dalam pengembangan produk baru terdiri atas 5 langkah yaitu …",
+                options: ["Pencarian gagasan, seleksi produk, produksi massal, desain produk pendahuluan, pengujian", "Seleksi produk, promosi, produksi massal, desain produk pendahuluan, pencarian gagasan", "Pencarian gagasan, seleksi produk, desain produk pendahuluan, pengujian, desain akhir", "Desain akhir, desain produk pendahuluan, promosi, produksi massal, produksi bertahap", "Produksi bertahap, promosi, produksi massal, desain produk pendahuluan, pencarian gagasan"],
+                a: "Pencarian gagasan, seleksi produk, desain produk pendahuluan, pengujian, desain akhir"
+            },
+            {
+                q: "Inovasi dalam pemasaran adalah upaya untuk menciptakan ide-ide baru dalam strategi pemasaran yang dapat meningkatkan daya saing perusahaan. Inovasi dalam pemasaran dapat membantu perusahaan untuk memperkenalkan produk atau layanan baru, meningkatkan kualitas produk atau layanan yang sudah ada, dan memperluas pangsa pasar. Contoh inovasi penjualan suatu produk, dimana pengiriman barang dilakukan secara langsung seperti …",
+                options: ["Penjualan secara online, melalui pemesanan lewat telepon dan melalui TV", "Penjualan secara online, melalui distributor dan agen", "Penjualan melalui TV, para sales, dan distributor", "Penjualan melalui distributor besar dan kecil", "Penjualan melalui surat kabar, tabloid dan lain-lain"],
+                a: "Penjualan secara online, melalui pemesanan lewat telepon dan melalui TV"
+            },
+            {
+                q: "Iklan adalah kegiatan yang berisi penjelasan-penjelasan. Penjelasan tersebut dapat berupa sebuah produk maupun sebuah jasa. Tujuan iklan yaitu untuk menginformasikan sebuah produk, jasa maupun perusahaan. Iklan tersebut akan dilakukan dan ditujukan kepada khalayak luas Iklan yang berupa teks link yang cara kerjanya adalah dengan menganalisa halaman website anda secara berkelanjutan disebut iklan …",
+                options: ["Iklan daftar local", "Iklan konten", "Iklan direktori online", "Iklan kontekstual", "Iklan link"],
+                a: "Iklan konten"
+            },
+            {
+                q: "Kesempatan bagi seseorang atau sekelompok orang untuk membuka suatu usaha agar mendapatkan keuntungan sesuai dengan tujuan disebut …",
+                options: ["Peluang untung", "Peluang usaha", "Kesempatan usaha", "Kesempatan bisnis", "Keuntungan bisnis"],
+                a: "Peluang usaha"
+            },
+            {
+                q: "Proposal usaha merupakan dokumen tertulis yang disiapkan oleh para pengusaha yang bersi Gambaran semua unsur yang relevan baik secara internal maupun eksternal mengenai proyek baru. Sebuah proposal usaha harus bersifat …",
+                options: ["Asli", "Realistis", "Duplikatif", "Aplikatif", "Asli dan realistis"],
+                a: "realistis"
+            },
+            {
+                q: "Pendahuluan dalam proposal berisi …",
+                options: ["Penjadwalan kegiatan", "Informasi usaha", "Kriteria pelanggan", "Biodata perusahaan", "Latar belakang"],
+                a: "Latar belakang"
+            },
+            {
+                q: "Biaya yang mencakup semua hal yang dikeluarkan dari awal sampai barang siap dijual ke konsumen atau pasar Biaya yang digunakan untuk modal peralatan dan alat bantu serta biaya produksi setiap unit disebut biaya …",
+                options: ["Pengembangan", "Tenaga kerja", "Variabel", "Produksi", "Bahan mentah"],
+                a: "Produksi"
+            },
+            {
+                q: "Industri rumah tangga yang memproduksi dodol buah suatu ketika memperoleh produk dengan karakteristik tekstur yang lembek dan cepat berjamur. Kesalahan yang terjadi adalah pada proses ...",
+                options: ["Penimbangan baban", "Pencampuran bahan", "Pemasakan adonan", "Pengangkatan adonan", "Pengemasan produk"],
+                a: "Pengangkatan adonan"
+            },
+            {
+                q: "Jika seseorang ingin melakukan publikasi terhadap karya seseorang, sekelompok orang atau Lembaga, pihak tersebut harus mencantumkan symbol khusus sebagai penanda bahwa yang dipublikasikan tersebut milik orang lain. Simbol yang dimaksud adalah …",
+                options: ["Trade mark", "Servis mark", "Registered mark", "Registered", "Copyright"],
+                a: "Copyright"
+            },
+            {
+                q: "Proses produksi terus-menerus (continuous processes) Merupakan suatu proses produksi dimana terdapat pola urutan yang pasti dan tidak berubah-ubah dalam pelaksanaan produksi yang dilakukan dari perusahaan yang bersangkutan. Perusahaan yang menggunakan proses produksi terus-menerus di dalam usahanya sudah pasti memiliki urutan-urutan yang dimulai dari …",
+                options: ["Bahan mentah sampai proses produksi akhir", "Bahan mentah sampai proses produksi awal", "Bahan alam sampai proses produksi akhir", "Bahan jadi sampai dengan menjadi produksi akhir", "Bahan baku sampai dengan produksi awal"],
+                a: "Bahan mentah sampai proses produksi akhir"
+            },
+            {
+                q: "Penjadwalan yang menetapkan waktu produk akan digunakan atau dipasarkan adalah …",
+                options: ["Backstreet", "Backward", "Forward", "Akward", "Intime"],
+                a: "Backward"
+            },
+            {
+                q: "Seorang siswa mempunyai hobi membuat makanan ringan kemudian teman sekelas menyukai produk yang dibuatnya lalu siswa tersebut berusaha mengembangkan promosi produk makanan untuk layak jual. Promosi apa yang sebaiknya digunakan untuk memperluas penjualan tersebut …",
+                options: ["Penjualan langsung", "Penjualan online", "Penjualan door to door", "Penjualan pesanan", "Penjualan face to face"],
+                a: "Penjualan online"
+            },
+            {
+                q: "Pengujian Produk adalah kegiatan yang merupakan salah satu tahap dalam pengembangan produk baru. Sebelum diproduksi dan dipasarkan, produk baru terlebih dahulu diuji untuk memdapatkan umpan balik dari kelompok konsumen yang menjadi sasaran. Dengan pengujian konsep produk ini, perusahaan akan memperoleh produk atau merek yang mempunyai masa depan yang baik. Pengujian dengan cara membuat prototipe yang merupakan approximation (perkiraan ) produk akhir adalah…",
+                options: ["Technical testing (pengujian teknis)", "Pengujian preferensi", "Pengujian kepuasan", "Pengujian pasar", "Test markets"],
+                a: "Technical testing (pengujian teknis)"
+            },
+            {
+                q: "Media promosi berikut ini yang tidak termasuk kedalam klasifikasi pamphlet adalah …",
+                options: ["Booklet", "Katalog", "Kartu nama", "Flyer", "Poster"],
+                a: "Poster"
+            },
+            {
+                q: "Penjadwalan merupakan membuat penentuan dan pengaturan kegiatan operasi produksi dengan menentukan waktu-waktu kapan dimulai dan diakhiri. Salah satu perencanaan yang berkaitan dengan kapan produksi dimulai dan kapan produksi diakhiri termasuk dalam pengendalian …",
+                options: ["Tenaga kerja", "Bahan baku", "Kualitas", "Proses produksi", "Biaya produksi"],
+                a: "Proses Produksi"
+            },
+            {
+                q: "Menyediakan produk atau jasa layanan yang sudah sesuai standar yang sudah ditetapkan merupakan peran dari pihak …",
+                options: ["Pemerintah", "Perusahaan", "Distributor", "Pemasar", "Produsen"],
+                a: "Perusahaan"
+            },
+            {
+                q: "Proses standardisasi dimana produksi merupakan jalan yang menetapkan operasi berupa operasi urutan, pusat-pusat kerja, standar dan peralatan adalah …",
+                options: ["Perencanaan produk", "Pengujian", "Rute produksi", "Proses rencana", "Perencanaan produksi"],
+                a: "Rute produksi"
+            },
+            {
+                q: "Produksi massal dikatakan berhasil apabila bisa menghasilkan pendapatan sesuai dengan yang diharapkan. Sebelum melakukan produksi, para pengusaha biasanya telah melakukan perhitungan potensi pendapatan yang akan diperoleh. Ketika target ini bisa dicapai atau terlampaui, maka produksi massal bisa disebut berhasil, yang menyebabkan produksi massal sangat efektif dibandingkan dengan produksi satuan adalah …",
+                options: ["Biaya rendah dan produksi banyak", "Biaya sedang dan produksi sedang", "Biaya tinggi dan produksi tinggi", "Biaya sedang dan produksi tinggi", "Biaya rendah dan produksi rendah"],
+                a: "Biaya rendah dan produksi banyak"
+            },
+            {
+                q: "Jika suatu produk memiliki kemasan seperti gambar di bawah ini, hal ini termasuk penerapan fungsi kemasan sebagai …",
+                options: ["Physical production", "Barrier Protection", "Reducig theft", "Convenience", "Marketing"],
+                a: "Barier Protection"
+            },
+            {
+                q: "Strategi promosi adalah kegiatan yang direncanakan dengan menggunakan berbagai variabel-variabel promosi sebagai alat dengan maksud memberitahukan, membujuk dan mengingatkan konsumen agar membeli produk dan merek prusahaan sehingga tujuan Untuk meningkatkan penjualan atau untuk meningkatkan jumlah pelanggan dalam waktu singkat, kegiatan strategi promosi yang dapat dilakukan adalah …",
+                options: ["Iklan", "Publisitas", "Penjualan prbadi", "Pemasaran langsung", "Promosi penjualan"],
+                a: "Promosi penjualan"
+            },
+            {
+                q: "Segmentasi pasar adalah proses memecah kelompok heterogen dari calon konsumen menjadi kelompok homogen (lebih kecil). Perlu diketahui bahwa segmentasi ini harus dilakukan sebelum menentukan target pasar. analisis situasi secara cermat harus dilakukan sebelum menentukan target pasar. Segmentasi pasar yang dibagi menjadi kelompok-kelompok dengan dasar pembagian usia, jenis kelamin, tingkat ekonomi, dan tingkat pendidikan termasuk segmentasi …",
+                options: ["Segmentasi pasar geografi", "Segementasi pasar psikografi", "Segmentasi pasar demografi", "Segmentasi pasar sociocultural", "Segmentasi pasar hybrid"],
+                a: "Segmentasi pasa demografi"
+            },
+            {
+                q: "Dalam prosesor tersebut terdapat tulisan core I7 8Th gen. Jika diteliti dengan seksama informasi yang ingin disampaikan dalam tulisan tesebut adalah …",
+                options: ["Versi prosesor dan teknologi yang diusung", "Logo Perusahaan", "Keceptan CPU", "Jenis Prosesor", "Jumlah core"],
+                a: "Versi prosesor dan teknologi yang diusung"
+            },
+            {
+                q: "Proposal usaha harus bersifat baru dan tidak boleh menyalin dari proposal orang lain, karena setiap jenis usaha memiliki isi proposal yang berbeda-beda. Proposal usaha mencakup dua hal utama yaitu …",
+                options: ["Fungsi dan rencana", "Strategi dan fungsi", "Strategi dan sasaran", "Sasaran dan fungsi", "Rencana dan fungsi"],
+                a: "Strategi dan sasaran"
+            },
+            {
+                q: "Jika perusahaan akan memproduksi dan menjual lebih dari satu jenis produk, aspek yang tidak terdapat didalamnya adalah …",
+                options: ["Jenis produk", "Cara", "Tempat", "Kombinasi produk", "Pemasaran"],
+                a: "Tempat"
+            },
+            {
+                q: "Salah satu karakteristik prototipe adalah sebagai produk tester yang akan diuji sebelum diproduksi dlaam jumlah banyak. Karaktersitik ini sesuai dengan pernyataan prototype sebagai …",
+                options: ["Basic model", "New prototype", "Prototype By Order", "Prototype By Research", "Sutainable prototipe"],
+                a: "Basic Model"
+            },
+            {
+                q: "Dalam manufaktur, perakitan bertujuan untuk menggabungkan komponen menjadi barang jadi. Tujuannya adalah untuk mempermudah proses pengangkutan dan pengiriman produk ke pasar, serta memenuhi permintaan konsumen. Kegiatan pengabungan dua buah bagian atau lebih sehingga membentuk produk jadi disebut kegiatan …",
+                options: ["Pemasaran", "Produksi", "Pengujian", "Perencanaan", "Perakitan"],
+                a: "Perakitan"
+            },
+            {
+                q: "Rini ingin membuka usaha coffee shop di teras sebuah taman ibu kota. Selain menyiapkan modal namun dia juga harus memperhatikan para pesaingnya. Rini harus memperhatikan …",
+                options: ["Strategi bersaing", "Segmen pasar", "Perkembangan teknologi", "Perencanaan platform produk", "Evaluasi peluang produk baru"],
+                a: "Strategi bersaing"
+            },
+            {
+                q: "Promosi merupakan suatu kegiatan yang bersifat sementara guna mendongkrak angka permintaan dan penjualan produk. Adapun promosi yang biasanya dilakukan dalam periode waktu tertentu adalah penyediaan flash sale, kupon, hadiah gratis, diskon musiman, dan lain sebagainya. Berikut ini yang bukan bentuk-bentuk promosi adalah …",
+                options: ["Story telling", "Advertensi", "Personal selling", "Sales promotion", "Publicity"],
+                a: "Story telling"
+            },
+            {
+                q: "Calon konsumen atau klien yakin bahwa suatu produk baik berupa barang atau jasa yang digunakan memiliki kwalitas dan kompetensi yang baik dengan menggunakan...",
+                options: ["Standardisasi", "Dasar ilmiah", "Dasar non ilmiah", "Spesifikasi produk", "Dasar pengujian produk"],
+                a: "Standardisasi"
+            },
+            {
+                q: "Tidak hanya menjadi simbol yang terdiri dari teks dan gambar yang mengidentifikasi satu bisnis, logo yang baik menunjukkan apa yang dilakukan perusahaan dan mengungkap pula nilai satu merek. Desain logo yang penuh makna berarti menciptakan tanda merek visual yang sempurna untuk sebuah perusahaan. Dalam penentuan logo dan moto perusahaan hal yang harus dipertimbangkan adalah …",
+                options: ["Harus mudah diingat", "Harus berwarna", "Bersifat konfleks", "Dibuat dengan kalimat padat", "Dibuat secara sederhana"],
+                a: "Harus mudah diingat"
+            },
+            {
+                q: "Pengujian produk sering disebut dengan istilah pengendalian mutu. Pengendalian mutu adalah pengukuran kinerja produk, mulai dari standar hingga spesifikasinya, untuk melihat serta menguji kualitas produk. Pengujian yang digunakan untuk menetapkan elemen-elemen yang akan dirancang dalam merencanakan pemasaran dan untuk membuat taksiran penjualan dari produk baru ...",
+                options: ["Preperensi dan kepuasaan", "Pasar simulasi", "Pelayanan", "Teknis", "Pasar"],
+                a: "Preperensi dan kepuasaan"
+            },
+            {
+                q: "Bentuk tahapan dengan melakukan wawancara kepada target segmen pasar untuk mendapatkan pemahaman terhadap sikap, motivasi, dan perilaku konsumen adalah tahapan …",
+                options: ["Tahap awal", "Tahap monitoring", "Tahap survey", "Tahap analisis", "Tahap pembentukan"],
+                a: "Tahap survey"
+            },
+            {
+                q: "Metode pemasaran dengan memanfaatkan teknologi internet merupakan salah satu peluang usaha dalam bidang IT. Peluang usaha tersebut dapat memperoleh penghasilan, yaitu …",
+                options: ["Rating", "Adsense/advertising", "Tidak memikirkan profit", "Keuntungan berupa dukungan sosial", "Dihitung berdasarkan jumlah download dalam playstore"],
+                a: "Advense/advertising"
+            },
+            {
+                q: "Hasil dari kegiatan produksi yang mempunyai sifat-sifat fisik dan kimia, serta ada jangka waktu antara saat diproduksi dengan saat produk tersebut dikonsumsi atau digunakan disebut …",
+                options: ["Jasa", "Produksi", "Perencanaan produk", "Barang", "Pangan"],
+                a: "Barang"
+            },
+            {
+                q: "Saat terjadi kelangkaan Bahan Bakar Minyak (BBM), mengharuskan orang-orang mengantri berjam-jam untuk mendapatkan BBM. Hal tersebut membuat resah sehingga berusaha untuk menciptakan kendaraan atau transportasi yang tidak menggunakan BBM. Berdasarkan kasus tersebut, sumber usaha dapat berasal dari …",
+                options: ["Pengalaman", "Wawasan dan pengetahuan", "Keahlian diri sendiri", "Fenomena sekitar", "Permintaan pasar"],
+                a: "Fenomena sekitar"
+            },
+            {
+                q: "Media interaktif biasanya mengacu pada produk dan layanan digital pada sistem berbasis komputer yang merespons tindakan pengguna dengan menyajikan konten seperti teks, gambar bergerak, animasi, video, audio, dan video. Pada media interaktif internet merupakan komponen utama sehingga media interaktif biasa disebut sebagai pemasaran …",
+                options: ["Langsung", "Tidak langsung", "Face to face", "Offline", "Online"],
+                a: "Offline"
+            },
+            {
+                q: "Perhatikan alat-alat pengaman diri berikut ini : 1) Tutup muka; 2) Masker; 3) Sarung tangan plastik; 4) Sarung tangan kain; 5) Sepatu boot; 6) Sandal jepit; 7) Celemek. Alat yang harus digunakan dalam proses pembuatan permen adalah ...",
+                options: ["1, 2, 4, 7", "1, 2, 3, 7", "1, 2, 5, 7", "1, 3, 6, 7", "2, 4, 5, 7"],
+                a: "2, 4, 5, 7"
+            },
+            {
+                q: "Perencanaan produksi merupakan hal-hal yang dilakukan sebelum kegiatan produksi. Tahapan perencanaan produksi dengan cara menentukan jalur produk tersebut akan diproses menjadi bahan jadi adalah tahapan …",
+                options: ["Evaluating", "Routing", "Scheduling", "Dispatching", "Follow Up"],
+                a: "Routing"
+            }
+        ];
+
+        // Variabel Global Game State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let mistakes = 0;
+        const maxMistakes = 5;
+        // Soal TIDAK DIACAK
+        let shuffledQuizData = quizData; 
+
+        // DOM Elements
+        const statusArea = document.getElementById('status-area');
+        const questionNumberEl = document.getElementById('question-number');
+        const scoreEl = document.getElementById('score');
+        const mistakesEl = document.getElementById('mistakes');
+        const quizArea = document.getElementById('quiz-area');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const resultArea = document.getElementById('result-area');
+        const resultMessageEl = document.getElementById('result-message');
+        const finalScoreEl = document.getElementById('final-score');
+        const restartButton = document.getElementById('restart-button');
+
+        // --- Fungsi Utilitas ---
+
+        /**
+         * Mengacak elemen dalam array menggunakan algoritma Fisher-Yates (Knuth shuffle).
+         * Fungsi ini HANYA digunakan untuk mengacak OPSI jawaban, BUKAN soal.
+         * @param {Array} array Array yang akan diacak.
+         * @returns {Array} Array yang sudah teracak.
+         */
+        function shuffleOptions(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // --- Fungsi Utama Game ---
+
+        /**
+         * Menginisialisasi atau memulai ulang permainan.
+         */
+        function initializeGame() {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            mistakes = 0;
+            // Menggunakan urutan soal asli
+            shuffledQuizData = [...quizData]; 
+
+            // Tampilkan kembali area kuis dan sembunyikan hasil
+            quizArea.classList.remove('hidden');
+            statusArea.classList.remove('hidden');
+            resultArea.classList.add('hidden');
+            
+            updateStatusDisplay();
+            showQuestion();
+        }
+
+        /**
+         * Menampilkan pertanyaan dan opsi ke layar.
+         */
+        function showQuestion() {
+            if (currentQuestionIndex >= shuffledQuizData.length) {
+                // Semua soal terjawab
+                endGame(true); // Kondisi Menang
+                return;
+            }
+
+            const currentQ = shuffledQuizData[currentQuestionIndex];
+            // Teks soal LENGKAP ditampilkan di sini
+            questionTextEl.textContent = `Soal ${currentQuestionIndex + 1}: ${currentQ.q}`;
+
+            // Buat array opsi yang akan diacak (OPSI tetap diacak)
+            const optionsToShuffle = [...currentQ.options];
+            shuffleOptions(optionsToShuffle); 
+            
+            optionsContainer.innerHTML = ''; // Bersihkan opsi sebelumnya
+
+            const optionLabels = ['A', 'B', 'C', 'D', 'E'];
+
+            // Render opsi jawaban
+            optionsToShuffle.forEach((optionText, index) => {
+                const button = document.createElement('button');
+                button.textContent = `${optionLabels[index]}. ${optionText}`;
+                button.setAttribute('data-answer', optionText);
+                // Warna hover diubah ke emerald-100 agar sejalan dengan skema warna baru
+                button.className = 'w-full text-left py-3 px-4 bg-gray-200 hover:bg-emerald-100 rounded-lg text-gray-800 font-semibold answer-feedback transition duration-200 ease-in-out transform hover:scale-[1.01] shadow-md';
+                button.onclick = () => checkAnswer(button, optionText, currentQ.a);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        /**
+         * Memeriksa jawaban pengguna dan memberikan feedback.
+         * @param {HTMLElement} buttonTombol yang ditekan.
+         * @param {string} selectedJawaban yang dipilih pengguna.
+         * @param {string} correctJawaban yang benar.
+         */
+        function checkAnswer(button, selected, correct) {
+            // Menonaktifkan semua tombol opsi untuk mencegah klik ganda
+            Array.from(optionsContainer.children).forEach(btn => btn.disabled = true);
+
+            const isCorrect = selected === correct;
+
+            if (isCorrect) {
+                // Feedback Benar (Hijau Emerald)
+                button.classList.remove('bg-gray-200', 'hover:bg-emerald-100');
+                button.classList.add('bg-emerald-500', 'text-white', 'shadow-emerald-500/50');
+                score++;
+                
+                // Lanjut ke soal berikutnya setelah feedback
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    updateStatusDisplay();
+                    showQuestion();
+                }, 800); // Tunda 0.8 detik
+            } else {
+                // Feedback Salah (Merah)
+                button.classList.remove('bg-gray-200', 'hover:bg-emerald-100');
+                button.classList.add('bg-red-500', 'text-white', 'shadow-red-500/50');
+                mistakes++;
+                
+                // Tandai jawaban yang benar (Biru Violet)
+                Array.from(optionsContainer.children).forEach(btn => {
+                    if (btn.getAttribute('data-answer') === correct) {
+                        btn.classList.remove('bg-gray-200');
+                        btn.classList.add('bg-violet-500', 'text-white', 'shadow-violet-500/50', 'border-2', 'border-violet-700');
+                    }
+                });
+
+                updateStatusDisplay();
+                
+                if (mistakes > maxMistakes) {
+                    // Kondisi Game Over
+                    setTimeout(() => endGame(false), 800);
+                } else {
+                    // Lanjut ke soal berikutnya setelah feedback
+                    setTimeout(() => {
+                        currentQuestionIndex++;
+                        showQuestion();
+                    }, 1500); // Tunda 1.5 detik agar pengguna bisa melihat jawaban yang benar
+                }
+            }
+        }
+
+        /**
+         * Memperbarui tampilan status game (Nomor Soal, Skor, Kesalahan).
+         */
+        function updateStatusDisplay() {
+            questionNumberEl.textContent = `${Math.min(currentQuestionIndex + 1, shuffledQuizData.length)}/${shuffledQuizData.length}`;
+            scoreEl.textContent = score;
+            mistakesEl.textContent = `${mistakes}/${maxMistakes}`;
+        }
+
+        /**
+         * Mengakhiri permainan dan menampilkan hasil.
+         * @param {boolean} isWin True jika menang, False jika Game Over.
+         */
+        function endGame(isWin) {
+            quizArea.classList.add('hidden');
+            statusArea.classList.add('hidden');
+            resultArea.classList.remove('hidden');
+
+            finalScoreEl.textContent = `Skor Benar Anda: ${score} dari ${shuffledQuizData.length} soal.`;
+
+            if (isWin) {
+                resultMessageEl.textContent = "🏆 Selamat! Anda berhasil menyelesaikan tantangan Remedial!";
+                resultMessageEl.classList.add('text-emerald-600');
+                resultMessageEl.classList.remove('text-red-600');
+                finalScoreEl.textContent += ` Jumlah Kesalahan: ${mistakes}.`;
+            } else {
+                resultMessageEl.textContent = "❌ Game Over! Kesalahan melebihi batas 5. Coba lagi!";
+                resultMessageEl.classList.add('text-red-600');
+                resultMessageEl.classList.remove('text-emerald-600');
+                finalScoreEl.textContent += ` Jumlah Kesalahan: ${mistakes}.`;
+            }
+        }
+
+        // --- Event Listener ---
+        restartButton.addEventListener('click', initializeGame);
+
+        // Inisialisasi Game saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', initializeGame);
+
+    </script>
+</body>
+</html>
